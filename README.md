@@ -2,7 +2,7 @@
 
 *by Matthias Sars, <https://www.matthiassars.eu>*
 
-My solutions for Advent of Code 2026, written in C++23.
+My solutions for [Advent of Code 2026](https://adventofcode.com/2026), written in C++23.
 
 ## Instructions
 

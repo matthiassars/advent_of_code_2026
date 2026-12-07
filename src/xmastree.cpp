@@ -12,10 +12,8 @@
 #include <print>
 #include <random>
 #include <algorithm>
-#include <array>
 #include <vector>
-
-constexpr auto FREE_SPOTS = std::to_array<std::array<int, 2>>({{4, 1}, {5, 1}, {4, 2}, {5, 2}, {3, 3}, {4, 3}, {5, 3}, {6, 3}, {3, 4}, {4, 4}, {5, 4}, {6, 4}, {2, 5}, {3, 5}, {4, 5}, {5, 5}, {6, 5}, {7, 5}});
+#include <ranges>
 
 int main()
 {
@@ -30,10 +28,22 @@ int main()
         " //    \\\\ ",
         "//      \\\\",
         "   //\\\\   "};
-    for (auto &p : FREE_SPOTS)
+    int h = xmastree.size();
+    for (int y : std::views::iota(0, h))
     {
-        if (dist(gen) == 0)
-            xmastree[p[1]][p[0]] = 'o';
+        int w = xmastree[y].size();
+        for (int x : std::views::iota(1, w))
+        {
+            if (xmastree[y][x] == ' ' &&
+                std::ranges::any_of(std::views::iota(0, x - 1), [&](int i)
+                                    { return xmastree[y][i] == '/'; }) &&
+                std::ranges::any_of(std::views::iota(x + 1, w), [&](int i)
+                                    { return xmastree[y][i] == '\\'; }))
+            {
+                if (dist(gen) == 0)
+                    xmastree[y][x] = 'o';
+            }
+        }
     }
     for (auto &ln : xmastree)
         std::println("{}", ln);
