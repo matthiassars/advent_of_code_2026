@@ -17,3 +17,7 @@ Run it with `make run-<day>`, e.g. `make run-07`. Two lines should be printed: t
 For testing, the Makefile expects test input files at `./inputs/test<day>-<part>-*.txt`, where `<part>` can be either `1` or `2` and `*` can be anything, e.g. `./inputs/test07-2-0.txt`.
 
 Run it with `make test-<day>-<part>`, e.g. `make test-07-2`.
+
+### Dependencies
+
+Day 7 uses the library [Eigen](https://libeigen.gitlab.io/) for part 2.

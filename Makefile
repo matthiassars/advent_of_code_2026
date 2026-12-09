@@ -9,6 +9,13 @@
 CXX      ?= g++
 CXXFLAGS := -std=c++23 -Wall -Wextra -Wpedantic
 
+EIGEN_CFLAGS := $(shell pkg-config --cflags eigen3 2>/dev/null)
+ifeq ($(EIGEN_CFLAGS),)
+  $(error Eigen not found. Install it, e.g. 'sudo apt install libeigen3-dev' or 'brew install eigen')
+endif
+
+CXXFLAGS += $(EIGEN_CFLAGS)
+
 SRCS := $(wildcard src/*.cpp)
 BINS := $(patsubst src/%.cpp,build/%,$(SRCS))
 

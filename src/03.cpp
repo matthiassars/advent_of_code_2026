@@ -20,7 +20,7 @@ int main(int, char **argv)
     std::string line;
     std::vector<std::string> map;
     while (std::getline(file, line))
-        map.push_back(line);
+        map.push_back(std::move(line));
 
     int n = 0;
     int n_rot = 0;

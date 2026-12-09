@@ -10,16 +10,23 @@
 
 #include <print>
 #include <fstream>
-#include <map>
 #include <string>
-#include <functional>
-#include <array>
+#include <map>
 #include <vector>
+#include <set>
+#include <numeric>
+#include <ranges>
+#include <algorithm>
+
+#include <Eigen/Dense>
 
 int main(int, char **argv)
 {
+    std::vector<std::map<std::string, int>> mtx_m;
+    std::vector<int> vec_x;
+    std::vector<int> vec_y;
+
     std::ifstream file(argv[1]);
-    std::map<std::string, std::function<std::array<int, 2>()>> instr;
     std::string line;
     char a_c[7], b_c[7], c_c[7];
     int x, y;
@@ -28,39 +35,55 @@ int main(int, char **argv)
         const char *s = line.c_str();
         if (std::sscanf(s, "%s is at %d,%d", a_c, &x, &y) == 3)
         {
+            // a = {x, y}
             std::string a = a_c;
-            instr[a] = [&instr, x, y]()
-            {
-                std::println("     is at {},{}", x, y);
-                return std::array{x, y};
-            };
+            mtx_m.push_back({{a, 1}});
+            vec_x.push_back(x);
+            vec_y.push_back(y);
         }
         else if (std::sscanf(s, "%s is %d,%d from %s", a_c, &x, &y, b_c) == 4)
         {
+            // a - b = {x, y}
             std::string a = a_c;
             std::string b = b_c;
-            instr[a] = [&instr, b, x, y]()
-            {
-                std::println("     is {},{} from {}", x, y, b);
-                auto pos_b = instr[b]();
-                return std::array{pos_b[0] + x, pos_b[1] + y};
-            };
+            mtx_m.push_back({{a, 1}, {b, -1}});
+            vec_x.push_back(x);
+            vec_y.push_back(y);
         }
         else if (std::sscanf(s, "%s is between %s and %s", a_c, b_c, c_c) == 3)
         {
+            // 2 * a - b - c = {0, 0}
             std::string a = a_c;
             std::string b = b_c;
             std::string c = c_c;
-            instr[a] = [&instr, b, c]()
-            {
-                std::println("     is between {} and {}", b, c);
-                auto pos_b = instr[b]();
-                auto pos_c = instr[c]();
-                return std::array{(pos_b[0] + pos_c[0]) / 2, (pos_b[1] + pos_c[1]) / 2};
-            };
+            mtx_m.push_back({{a, 2}, {b, -1}, {c, -1}});
+            vec_x.push_back(0);
+            vec_y.push_back(0);
         }
     }
+    std::vector<std::string> names = mtx_m | std::views::join | std::views::keys | std::ranges::to<std::set>() | std::ranges::to<std::vector>();
 
-    auto pos_shovel = instr["SHOVEL"]();
-    std::println("{},{}", pos_shovel[0], pos_shovel[1]);
+    Eigen::MatrixXd mtx(vec_x.size(), names.size());
+    Eigen::VectorXd v_x(vec_x.size());
+    Eigen::VectorXd v_y(vec_y.size());
+    for (auto i : std::views::iota(0uz, vec_y.size()))
+    {
+        v_x(i) = vec_x[i];
+        v_y(i) = vec_y[i];
+        for (const auto &[j, name] : names | std::views::enumerate)
+            mtx(i, j) = mtx_m[i].contains(name) ? mtx_m[i][name] : 0;
+    }
+    Eigen::FullPivLU<Eigen::MatrixXd> lu(mtx);
+    Eigen::VectorXd x_x = lu.solve(v_x);
+    Eigen::VectorXd x_y = lu.solve(v_y);
+
+    for (std::string s : {"SHOVEL", "X"})
+    {
+        auto it = std::ranges::find(names, s);
+        if (it != names.end())
+        {
+            int i = std::ranges::distance(names.begin(), it);
+            std::println("{},{}", x_x(i), x_y(i));
+        }
+    }
 }
